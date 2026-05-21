@@ -1,0 +1,2041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#34c759">
+    <meta name="description" content="Track your journey to alcohol-free life">
+    
+    <!-- PWA Meta Tags -->
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Sober Journey">
+    
+    <title>Sober Journey - Your Path to Freedom</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-green: #34c759;
+            --light-green: #30d158;
+            --primary-gold: #ff9f0a;
+            --text-primary: #1d1d1f;
+            --text-secondary: #86868b;
+            --border-color: #d2d2d7;
+            --card-bg: #ffffff;
+            --bg: #f5f5f7;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+            -webkit-font-smoothing: antialiased;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        /* ==========================================================================
+           HEADER WITH SETTINGS
+           ========================================================================== */
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding: 0 4px;
+        }
+
+        .app-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.5px;
+        }
+
+        .settings-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--card-bg);
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s ease;
+            padding: 0;
+        }
+
+        .settings-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .settings-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* ==========================================================================
+           SETTINGS MODAL
+           ========================================================================== */
+        .settings-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            z-index: 2000;
+            justify-content: center;
+            align-items: flex-end;
+            padding: 0;
+        }
+
+        .settings-modal.active {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .settings-content {
+            background: var(--card-bg);
+            border-radius: 20px 20px 0 0;
+            width: 100%;
+            max-width: 480px;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(100%);
+            }
+            to {
+                transform: translateY(0);
+            }
+        }
+
+        .settings-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            background: var(--card-bg);
+            z-index: 1;
+        }
+
+        .settings-header h2 {
+            font-size: 20px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .close-settings-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--bg);
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            padding: 0;
+            box-shadow: none;
+        }
+
+        .settings-body {
+            padding: 20px;
+        }
+
+        .setting-group {
+            margin-bottom: 28px;
+        }
+
+        .setting-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .setting-label {
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            background: var(--bg);
+            border-radius: 12px;
+            margin-bottom: 8px;
+        }
+
+        .setting-info {
+            flex: 1;
+        }
+
+        .setting-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .setting-description {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        /* Toggle Switch */
+        .toggle-switch {
+            position: relative;
+            width: 51px;
+            height: 31px;
+            flex-shrink: 0;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: 0.3s;
+            border-radius: 31px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 27px;
+            width: 27px;
+            left: 2px;
+            bottom: 2px;
+            background-color: white;
+            transition: 0.3s;
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        input:checked + .toggle-slider {
+            background-color: var(--primary-green);
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(20px);
+        }
+
+        /* Time Picker */
+        .time-picker-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .time-input {
+            padding: 12px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            background: var(--card-bg);
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-width: 120px;
+            text-align: center;
+        }
+
+        .time-input:focus {
+            outline: none;
+            border-color: var(--primary-green);
+            box-shadow: 0 0 0 4px rgba(52, 199, 89, 0.1);
+        }
+
+        .time-input:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: var(--bg);
+        }
+
+        /* Save Button */
+        .save-settings-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(180deg, var(--light-green) 0%, var(--primary-green) 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            box-shadow: 0 4px 12px rgba(52, 199, 89, 0.3);
+            transition: all 0.2s ease;
+        }
+
+        .save-settings-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(52, 199, 89, 0.4);
+        }
+
+        .save-settings-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Permission Status */
+        .permission-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 16px;
+            background: rgba(52, 199, 89, 0.1);
+            border-radius: 10px;
+            margin-top: 12px;
+        }
+
+        .permission-status.denied {
+            background: rgba(255, 59, 48, 0.1);
+        }
+
+        .permission-status.pending {
+            background: rgba(255, 159, 10, 0.1);
+        }
+
+        .permission-icon {
+            font-size: 18px;
+        }
+
+        .permission-text {
+            font-size: 13px;
+            color: var(--text-secondary);
+            flex: 1;
+        }
+
+        .permission-btn {
+            padding: 6px 12px;
+            background: var(--primary-green);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: none;
+        }
+
+        /* ==========================================================================
+           PRIMARY SECTION
+           ========================================================================== */
+        .primary-section {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 16px rgba(0, 0, 0, 0.08);
+            animation: fadeInUp 0.4s ease;
+        }
+
+        .top-row {
+            display: grid;
+            grid-template-columns: 100px 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .calendar-day {
+            padding: 16px 20px;
+            background: linear-gradient(135deg, rgba(52, 199, 89, 0.12), rgba(48, 209, 88, 0.08));
+            border-radius: 14px;
+            border: 1.5px solid rgba(52, 199, 89, 0.3);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 100px;
+        }
+
+        .calendar-label {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            color: var(--primary-green);
+            margin-bottom: 4px;
+            text-transform: uppercase;
+        }
+
+        .calendar-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary-green);
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .best-journey-card {
+            background: linear-gradient(135deg, rgba(255, 159, 10, 0.12), rgba(255, 159, 10, 0.08));
+            border: 1.5px solid rgba(255, 159, 10, 0.3);
+            border-radius: 14px;
+            padding: 16px 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            min-width: 0;
+        }
+
+        .best-journey-card::before {
+            content: '🏆';
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 48px;
+            opacity: 0.15;
+        }
+
+        .current-journey-section {
+            margin-bottom: 20px;
+        }
+
+        .current-journey-card {
+            background: linear-gradient(135deg, rgba(52, 199, 89, 0.18), rgba(48, 209, 88, 0.12));
+            border: 2px solid rgba(52, 199, 89, 0.4);
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+        }
+
+        .journey-label {
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .best-journey-card .journey-label {
+            color: var(--primary-gold);
+            font-size: 11px;
+        }
+
+        .current-journey-card .journey-label {
+            color: var(--primary-green);
+            font-size: 13px;
+        }
+
+        .journey-value {
+            font-weight: 700;
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .best-journey-card .journey-value {
+            font-size: 36px;
+            color: var(--primary-gold);
+        }
+
+        .current-journey-card .journey-value {
+            font-size: 48px;
+            color: var(--primary-green);
+        }
+
+        @keyframes glow {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.85; }
+        }
+
+        .current-journey-card .journey-value {
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        .chances-section {
+            background: linear-gradient(135deg, rgba(52, 199, 89, 0.12), rgba(48, 209, 88, 0.08));
+            border: 1.5px solid rgba(52, 199, 89, 0.3);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .chances-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .chance {
+            font-size: 32px;
+            text-align: center;
+            transition: all 0.8s ease;
+        }
+
+        .chance.used {
+            filter: grayscale(100%) brightness(0.6) opacity(0.5);
+            animation: chanceFade 0.8s ease;
+        }
+
+        @keyframes chanceFade {
+            0% { 
+                filter: hue-rotate(0deg) brightness(1) grayscale(0%);
+                transform: scale(1);
+            }
+            50% { 
+                filter: hue-rotate(180deg) brightness(0.8) grayscale(50%);
+                transform: scale(1.15);
+            }
+            100% { 
+                filter: grayscale(100%) brightness(0.6) opacity(0.5);
+                transform: scale(1);
+            }
+        }
+
+        .chances-label {
+            text-align: center;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--primary-green);
+            letter-spacing: -0.2px;
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        button {
+            padding: 14px 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            letter-spacing: -0.2px;
+            position: relative;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15), 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-success {
+            background: linear-gradient(180deg, var(--light-green) 0%, var(--primary-green) 100%);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 
+                0 4px 12px rgba(52, 199, 89, 0.4),
+                0 2px 4px rgba(52, 199, 89, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-success:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 
+                0 6px 16px rgba(52, 199, 89, 0.5),
+                0 3px 6px rgba(52, 199, 89, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-success:active:not(:disabled) {
+            transform: translateY(0px);
+            box-shadow: 
+                0 2px 6px rgba(52, 199, 89, 0.3),
+                0 1px 2px rgba(52, 199, 89, 0.2),
+                inset 0 1px 2px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-success:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: linear-gradient(180deg, #9ca3af 0%, #6b7280 100%);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-success.logged {
+            background: linear-gradient(180deg, #2d9c47 0%, #1e7a34 100%);
+            opacity: 1;
+            box-shadow: 
+                0 4px 12px rgba(45, 156, 71, 0.4),
+                0 2px 4px rgba(30, 122, 52, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-danger {
+            background: linear-gradient(180deg, #ff453a 0%, #ff3b30 100%);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 
+                0 4px 12px rgba(255, 59, 48, 0.4),
+                0 2px 4px rgba(255, 59, 48, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 
+                0 6px 16px rgba(255, 59, 48, 0.5),
+                0 3px 6px rgba(255, 59, 48, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-danger:active:not(:disabled) {
+            transform: translateY(0px);
+            box-shadow: 
+                0 2px 6px rgba(255, 59, 48, 0.3),
+                0 1px 2px rgba(255, 59, 48, 0.2),
+                inset 0 1px 2px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-danger:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: linear-gradient(180deg, #9ca3af 0%, #6b7280 100%);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-test {
+            grid-column: 1 / -1;
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px dashed var(--border-color);
+            font-size: 13px;
+            padding: 10px;
+            margin-top: 8px;
+            font-weight: 500;
+            opacity: 0.6;
+            box-shadow: none;
+        }
+
+        .btn-test:hover {
+            opacity: 0.8;
+            box-shadow: none;
+        }
+
+        /* ==========================================================================
+           SECONDARY SECTION
+           ========================================================================== */
+        .secondary-section {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 16px rgba(0, 0, 0, 0.08);
+            animation: fadeInUp 0.4s ease 0.1s both;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 8px 12px;
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+
+        .tab.active {
+            background: rgba(52, 199, 89, 0.12);
+            color: var(--primary-green);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .milestone-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .milestone-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 16px;
+            background: var(--bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .milestone-item.achieved {
+            background: rgba(52, 199, 89, 0.08);
+            border-color: rgba(52, 199, 89, 0.3);
+        }
+
+        .milestone-item.golden {
+            background: linear-gradient(135deg, rgba(255, 159, 10, 0.12), rgba(255, 159, 10, 0.08));
+            border-color: rgba(255, 159, 10, 0.4);
+        }
+
+        .milestone-item.golden .milestone-name {
+            color: var(--primary-gold);
+            font-weight: 700;
+        }
+
+        .milestone-item.golden .milestone-status {
+            color: var(--primary-gold);
+        }
+
+        .milestone-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .milestone-icon {
+            font-size: 20px;
+        }
+
+        .milestone-name {
+            font-size: 15px;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .milestone-item.achieved .milestone-name {
+            color: var(--primary-green);
+            font-weight: 600;
+        }
+
+        .milestone-status {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .milestone-item.achieved .milestone-status {
+            color: var(--primary-green);
+        }
+
+        .tertiary-section {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 16px 20px;
+            box-shadow: 0 2px 16px rgba(0, 0, 0, 0.08);
+            animation: fadeInUp 0.4s ease 0.2s both;
+        }
+
+        .tertiary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            font-size: 13px;
+        }
+
+        .tertiary-label {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .tertiary-value {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* MODAL */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            padding: 28px;
+            border-radius: 20px;
+            max-width: 340px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: modalSlide 0.3s ease;
+        }
+
+        @keyframes modalSlide {
+            from {
+                opacity: 0;
+                transform: scale(0.9) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .modal-content h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 24px;
+            color: var(--text-primary);
+        }
+
+        .modal-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .modal-btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+
+        .modal-btn.confirm {
+            background: var(--primary-green);
+            color: white;
+        }
+
+        .modal-btn.cancel {
+            background: var(--bg);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .modal-btn:hover {
+            transform: scale(1.02);
+        }
+
+        .modal-btn:active {
+            transform: scale(0.98);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .primary-section {
+            animation: fadeInUp 0.4s ease;
+        }
+
+        .secondary-section {
+            animation: fadeInUp 0.4s ease 0.1s both;
+        }
+
+        .tertiary-section {
+            animation: fadeInUp 0.4s ease 0.2s both;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- HEADER -->
+        <div class="app-header">
+            <div class="app-title">💪 Sober Journey</div>
+            <button class="settings-btn" onclick="SettingsManager.open()" title="Settings">
+                ⚙️
+            </button>
+        </div>
+
+        <!-- PRIMARY SECTION -->
+        <div class="primary-section">
+            <div class="top-row">
+                <div class="calendar-day">
+                    <div class="calendar-label">Day</div>
+                    <div class="calendar-value" id="calendarDay">1</div>
+                </div>
+
+                <div class="best-journey-card">
+                    <div class="journey-label">🏆 Best Journey</div>
+                    <div class="journey-value" id="bestJourney">0/0</div>
+                </div>
+            </div>
+
+            <div class="current-journey-section">
+                <div class="current-journey-card">
+                    <div class="journey-label">Current Journey</div>
+                    <div class="journey-value" id="currentJourney">0/0</div>
+                </div>
+            </div>
+
+            <div class="chances-section">
+                <div class="chances-grid" id="chancesGrid"></div>
+                <div class="chances-label" id="chancesLabel">💪 10 chances remaining</div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn-success" id="successBtn" onclick="SoberTracker.handleSuccess()">
+                    ✓ I STAYED STRONG
+                </button>
+                <button class="btn-danger" id="failBtn" onclick="SoberTracker.showConfirmModal('fail')">
+                    ✕ I SLIPPED
+                </button>
+                <!-- TEST BUTTON - DELETE BEFORE PRODUCTION -->
+                <button class="btn-test" onclick="SoberTracker.testNextDay()">
+                    next day (test only)
+                </button>
+            </div>
+        </div>
+
+        <!-- SECONDARY SECTION -->
+        <div class="secondary-section">
+            <div class="tabs">
+                <button class="tab active" onclick="SoberTracker.switchTab(0)">Streak Wins</button>
+                <button class="tab" onclick="SoberTracker.switchTab(1)">Journey Achievements</button>
+            </div>
+
+            <!-- Tab 1: Streak Wins -->
+            <div class="tab-content active" id="tab-streak">
+                <div class="milestone-list">
+                    <div class="milestone-item" id="cs-day1">
+                        <div class="milestone-info">
+                            <div class="milestone-icon">⚡</div>
+                            <div class="milestone-name">Day 1 - First Day</div>
+                        </div>
+                        <div class="milestone-status">—</div>
+                    </div>
+                    <div class="milestone-item" id="cs-day3">
+                        <div class="milestone-info">
+                            <div class="milestone-icon">🔥</div>
+                            <div class="milestone-name">Day 3 - Early Win</div>
+                        </div>
+                        <div class="milestone-status">—</div>
+                    </div>
+                    <div class="milestone-item" id="cs-week1">
+                        <div class="milestone-info">
+                            <div class="milestone-icon">📅</div>
+                            <div class="milestone-name">Week 1 - One Week</div>
+                        </div>
+                        <div class="milestone-status">—</div>
+                    </div>
+                    <div class="milestone-item" id="cs-day10">
+                        <div class="milestone-info">
+                            <div class="milestone-icon">🌟</div>
+                            <div class="milestone-name">Day 10 - Ten Days</div>
+                        </div>
+                        <div class="milestone-status">—</div>
+                    </div>
+                    <div class="milestone-item" id="cs-week2">
+                        <div class="milestone-info">
+                            <div class="milestone-icon">🌿</div>
+                            <div class="milestone-name">Week 2 - Two Weeks</div>
+                        </div>
+                        <div class="milestone-status">—</div>
+                    </div>
+                    <div class="milestone-item" id="cs-week3">
+                        <div class="milestone-info">
+                            <div class="milestone-icon">🌱</div>
+                            <div class="milestone-name">Week 3 - Three Weeks</div>
+                        </div>
+                        <div class="milestone-status">—</div>
+                    </div>
+                    <div class="milestone-item" id="cs-week4">
+                        <div class="milestone-info">
+                            <div class="milestone-icon">💪</div>
+                            <div class="milestone-name">Week 4 - One Month</div>
+                        </div>
+                        <div class="milestone-status">—</div>
+                    </div>
+
+                    <div class="milestone-item" id="bestStreakItem" style="margin-top: 16px;">
+                        <div class="milestone-info">
+                            <div class="milestone-icon">🏆</div>
+                            <div class="milestone-name">Best Streak Ever</div>
+                        </div>
+                        <div class="milestone-status" id="longestStreakDisplay">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 2: Journey Achievements -->
+            <div class="tab-content" id="tab-journey">
+                <div class="milestone-list">
+                    <div class="milestone-item" id="jm-50">
+                        <div class="milestone-info">
+                            <div class="milestone-icon">⭐</div>
+                            <div class="milestone-name">50 Days</div>
+                        </div>
+                        <div class="milestone-status">0</div>
+                    </div>
+                    <div class="milestone-item" id="jm-75">
+                        <div class="milestone-info">
+                            <div class="milestone-icon">💫</div>
+                            <div class="milestone-name">75 Days</div>
+                        </div>
+                        <div class="milestone-status">0</div>
+                    </div>
+                    <div class="milestone-item" id="jm-100">
+                        <div class="milestone-info">
+                            <div class="milestone-icon">💯</div>
+                            <div class="milestone-name">100 Days</div>
+                        </div>
+                        <div class="milestone-status">0</div>
+                    </div>
+                    <div class="milestone-item" id="jm-125">
+                        <div class="milestone-info">
+                            <div class="milestone-icon">🌟</div>
+                            <div class="milestone-name">125 Days</div>
+                        </div>
+                        <div class="milestone-status">0</div>
+                    </div>
+                    <div class="milestone-item" id="jm-150">
+                        <div class="milestone-info">
+                            <div class="milestone-icon">✨</div>
+                            <div class="milestone-name">150 Days</div>
+                        </div>
+                        <div class="milestone-status">0</div>
+                    </div>
+                    <div class="milestone-item" id="jm-200">
+                        <div class="milestone-info">
+                            <div class="milestone-icon">⚡</div>
+                            <div class="milestone-name">200 Days</div>
+                        </div>
+                        <div class="milestone-status">0</div>
+                    </div>
+                    <div class="milestone-item" id="jm-250">
+                        <div class="milestone-info">
+                            <div class="milestone-icon">🔱</div>
+                            <div class="milestone-name">250 Days</div>
+                        </div>
+                        <div class="milestone-status">0</div>
+                    </div>
+                    <div class="milestone-item" id="jm-300">
+                        <div class="milestone-info">
+                            <div class="milestone-icon">💎</div>
+                            <div class="milestone-name">300 Days</div>
+                        </div>
+                        <div class="milestone-status">0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TERTIARY SECTION -->
+        <div class="tertiary-section">
+            <div class="tertiary-row">
+                <span class="tertiary-label">Journeys</span>
+                <span class="tertiary-value" id="attemptValue">1</span>
+            </div>
+            <div class="tertiary-row">
+                <span class="tertiary-label">Current Streak</span>
+                <span class="tertiary-value" id="currentStreakValue">0</span>
+            </div>
+            <div class="tertiary-row">
+                <span class="tertiary-label">Total Sober Days</span>
+                <span class="tertiary-value" id="totalSuccessValue">0</span>
+            </div>
+            <div class="tertiary-row">
+                <span class="tertiary-label">Total Slips</span>
+                <span class="tertiary-value" id="totalFailuresValue">0</span>
+            </div>
+            <div class="tertiary-row">
+                <span class="tertiary-label">Streak Average</span>
+                <span class="tertiary-value" id="averageValue">0.0</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- SETTINGS MODAL -->
+    <div class="settings-modal" id="settingsModal">
+        <div class="settings-content">
+            <div class="settings-header">
+                <h2>⚙️ Settings</h2>
+                <button class="close-settings-btn" onclick="SettingsManager.close()">✕</button>
+            </div>
+            
+            <div class="settings-body">
+                <!-- Daily Reminder Toggle -->
+                <div class="setting-group">
+                    <label class="setting-label">Daily Reminder</label>
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <div class="setting-title">Enable Reminders</div>
+                            <div class="setting-description">Get notified to log your progress</div>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="reminderToggle" onchange="SettingsManager.toggleReminder()">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Reminder Time -->
+                <div class="setting-group">
+                    <label class="setting-label">Notification Time</label>
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <div class="setting-title">Set Daily Reminder</div>
+                            <div class="setting-description">Choose when to receive notifications</div>
+                        </div>
+                        <div class="time-picker-container">
+                            <input type="time" id="reminderTime" class="time-input" value="21:00">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Permission Status -->
+                <div id="permissionStatus"></div>
+
+                <!-- Save Button -->
+                <button class="save-settings-btn" onclick="SettingsManager.save()">
+                    Save Settings
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONFIRMATION MODAL -->
+    <div class="modal" id="confirmModal">
+        <div class="modal-content">
+            <h3 id="modalMessage">Are you sure?</h3>
+            <div class="modal-buttons">
+                <button class="modal-btn cancel" onclick="SoberTracker.closeModal()">Cancel</button>
+                <button class="modal-btn confirm" onclick="SoberTracker.confirmAction()">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ==========================================================================
+         * SOBER JOURNEY - COMPLETE PWA WITH NOTIFICATIONS
+         * ==========================================================================
+         */
+
+        // ==========================================================================
+        // DATA MANAGER
+        // ==========================================================================
+        
+        const DataManager = {
+            STORAGE_KEY: 'soberJourney_v1',
+            SETTINGS_KEY: 'soberJourney_settings',
+            
+            getDefaultData() {
+                return {
+                    userId: null,
+                    createdAt: new Date().toISOString(),
+                    lastUpdated: new Date().toISOString(),
+                    lastDayCheck: new Date().toISOString(),
+                    
+                    calendarDay: 1,
+                    attempt: 1,
+                    currentScore: { success: 0, failures: 0 },
+                    currentStreak: 0,
+                    
+                    todayStatus: 'none',
+                    todaySuccessLogged: false,
+                    todayFailCount: 0,
+                    
+                    totalSuccessfulDays: 0,
+                    totalFailures: 0,
+                    
+                    highestScore: { success: 0, failures: 0 },
+                    lowestScore: { success: 0, failures: 0 },
+                    longestStreak: 0,
+                    
+                    journeyMilestones: {
+                        50: 0, 75: 0, 100: 0, 125: 0,
+                        150: 0, 200: 0, 250: 0, 300: 0
+                    },
+                    
+                    attemptHistory: [],
+                    streakHistory: [],
+                    bestScoresByWickets: {}
+                };
+            },
+            
+            getDefaultSettings() {
+                return {
+                    reminderEnabled: false,
+                    reminderTime: '21:00',
+                    notificationPermission: 'default'
+                };
+            },
+            
+            load() {
+                try {
+                    const saved = localStorage.getItem(this.STORAGE_KEY);
+                    if (!saved) return this.getDefaultData();
+                    
+                    const data = JSON.parse(saved);
+                    return this.migrateData(data);
+                } catch (error) {
+                    console.error('Error loading data:', error);
+                    return this.getDefaultData();
+                }
+            },
+            
+            loadSettings() {
+                try {
+                    const saved = localStorage.getItem(this.SETTINGS_KEY);
+                    if (!saved) return this.getDefaultSettings();
+                    
+                    return JSON.parse(saved);
+                } catch (error) {
+                    console.error('Error loading settings:', error);
+                    return this.getDefaultSettings();
+                }
+            },
+            
+            save(data) {
+                try {
+                    data.lastUpdated = new Date().toISOString();
+                    localStorage.setItem(this.STORAGE_KEY, JSON.stringify(data));
+                } catch (error) {
+                    console.error('Error saving data:', error);
+                }
+            },
+            
+            saveSettings(settings) {
+                try {
+                    localStorage.setItem(this.SETTINGS_KEY, JSON.stringify(settings));
+                } catch (error) {
+                    console.error('Error saving settings:', error);
+                }
+            },
+            
+            migrateData(data) {
+                const defaults = this.getDefaultData();
+                
+                for (const key in defaults) {
+                    if (!(key in data)) {
+                        data[key] = defaults[key];
+                    }
+                }
+                
+                if (!data.currentScore) data.currentScore = { success: 0, failures: 0 };
+                if (!data.highestScore) data.highestScore = { success: 0, failures: 0 };
+                if (!data.lowestScore) data.lowestScore = { success: 0, failures: 0 };
+                if (!data.journeyMilestones) {
+                    data.journeyMilestones = {
+                        50: 0, 75: 0, 100: 0, 125: 0,
+                        150: 0, 200: 0, 250: 0, 300: 0
+                    };
+                }
+                
+                return data;
+            }
+        };
+
+        // ==========================================================================
+        // SETTINGS MANAGER
+        // ==========================================================================
+        
+        const SettingsManager = {
+            settings: null,
+            
+            init() {
+                this.settings = DataManager.loadSettings();
+                this.updatePermissionStatus();
+            },
+            
+            open() {
+                // Load current settings
+                this.settings = DataManager.loadSettings();
+                
+                // Update UI
+                document.getElementById('reminderToggle').checked = this.settings.reminderEnabled;
+                document.getElementById('reminderTime').value = this.settings.reminderTime;
+                document.getElementById('reminderTime').disabled = !this.settings.reminderEnabled;
+                
+                // Update permission status
+                this.updatePermissionStatus();
+                
+                // Show modal
+                document.getElementById('settingsModal').classList.add('active');
+            },
+            
+            close() {
+                document.getElementById('settingsModal').classList.remove('active');
+            },
+            
+            toggleReminder() {
+                const enabled = document.getElementById('reminderToggle').checked;
+                document.getElementById('reminderTime').disabled = !enabled;
+            },
+            
+            async save() {
+                const reminderEnabled = document.getElementById('reminderToggle').checked;
+                const reminderTime = document.getElementById('reminderTime').value;
+                
+                // Request notification permission if needed
+                if (reminderEnabled && Notification.permission === 'default') {
+                    const permission = await Notification.requestPermission();
+                    if (permission !== 'granted') {
+                        alert('⚠️ Notification permission denied. Please enable notifications in your browser settings.');
+                        document.getElementById('reminderToggle').checked = false;
+                        return;
+                    }
+                }
+                
+                // Save settings
+                this.settings = {
+                    reminderEnabled: reminderEnabled,
+                    reminderTime: reminderTime,
+                    notificationPermission: Notification.permission
+                };
+                
+                DataManager.saveSettings(this.settings);
+                
+                // Schedule notification
+                if (reminderEnabled) {
+                    NotificationManager.schedule(reminderTime);
+                    alert('✅ Daily reminder set for ' + this.formatTime(reminderTime));
+                } else {
+                    NotificationManager.cancel();
+                }
+                
+                this.close();
+            },
+            
+            updatePermissionStatus() {
+                const statusDiv = document.getElementById('permissionStatus');
+                const permission = Notification.permission;
+                
+                if (permission === 'granted') {
+                    statusDiv.innerHTML = `
+                        <div class="permission-status">
+                            <span class="permission-icon">✅</span>
+                            <span class="permission-text">Notifications enabled</span>
+                        </div>
+                    `;
+                } else if (permission === 'denied') {
+                    statusDiv.innerHTML = `
+                        <div class="permission-status denied">
+                            <span class="permission-icon">❌</span>
+                            <span class="permission-text">Notifications blocked. Enable in browser settings.</span>
+                        </div>
+                    `;
+                } else {
+                    statusDiv.innerHTML = `
+                        <div class="permission-status pending">
+                            <span class="permission-icon">🔔</span>
+                            <span class="permission-text">Allow notifications to receive reminders</span>
+                            <button class="permission-btn" onclick="SettingsManager.requestPermission()">Enable</button>
+                        </div>
+                    `;
+                }
+            },
+            
+            async requestPermission() {
+                const permission = await Notification.requestPermission();
+                this.updatePermissionStatus();
+                
+                if (permission === 'granted') {
+                    alert('✅ Notifications enabled! Set your reminder time below.');
+                }
+            },
+            
+            formatTime(time) {
+                const [hours, minutes] = time.split(':');
+                const hour = parseInt(hours);
+                const ampm = hour >= 12 ? 'PM' : 'AM';
+                const displayHour = hour % 12 || 12;
+                return `${displayHour}:${minutes} ${ampm}`;
+            }
+        };
+
+        // ==========================================================================
+        // NOTIFICATION MANAGER
+        // ==========================================================================
+        
+        const NotificationManager = {
+            CHANNEL_ID: 'daily-reminder',
+            intervalId: null,
+            
+            init() {
+                // Check if reminders are enabled
+                const settings = DataManager.loadSettings();
+                if (settings.reminderEnabled) {
+                    this.schedule(settings.reminderTime);
+                }
+                
+                // Register service worker message handler
+                if ('serviceWorker' in navigator) {
+                    navigator.serviceWorker.addEventListener('message', (event) => {
+                        if (event.data.type === 'notification-action') {
+                            this.handleNotificationAction(event.data.action);
+                        }
+                    });
+                }
+            },
+            
+            schedule(time) {
+                // Cancel existing reminder
+                this.cancel();
+                
+                // Schedule daily check (every minute)
+                this.intervalId = setInterval(() => {
+                    this.checkAndNotify(time);
+                }, 60000); // Check every minute
+                
+                // Immediate check
+                this.checkAndNotify(time);
+            },
+            
+            cancel() {
+                if (this.intervalId) {
+                    clearInterval(this.intervalId);
+                    this.intervalId = null;
+                }
+            },
+            
+            checkAndNotify(reminderTime) {
+                const now = new Date();
+                const [targetHours, targetMinutes] = reminderTime.split(':').map(Number);
+                
+                // Check if current time matches reminder time
+                if (now.getHours() === targetHours && now.getMinutes() === targetMinutes) {
+                    const data = DataManager.load();
+                    
+                    // Only notify if user hasn't logged today
+                    if (data.todayStatus === 'none') {
+                        this.show();
+                    }
+                }
+            },
+            
+            async show() {
+                if (Notification.permission !== 'granted') {
+                    return;
+                }
+                
+                // Use Service Worker to show notification with actions
+                if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+                    navigator.serviceWorker.controller.postMessage({
+                        type: 'show-notification',
+                        title: '💪 Sober Journey',
+                        body: 'Did you stay strong today?',
+                        actions: [
+                            { action: 'success', title: '✓ Yes, I stayed strong!' },
+                            { action: 'failed', title: '✕ I slipped' }
+                        ]
+                    });
+                } else {
+                    // Fallback: show basic notification
+                    new Notification('💪 Sober Journey', {
+                        body: 'Did you stay strong today? Tap to log your progress.',
+                        icon: 'icon-192.png',
+                        badge: 'icon-192.png',
+                        tag: 'daily-reminder',
+                        requireInteraction: true
+                    });
+                }
+            },
+            
+            handleNotificationAction(action) {
+                // Handle action from notification
+                if (action === 'success') {
+                    SoberTracker.markSuccess();
+                    this.showConfirmation('✅ Great job! Day logged as successful.');
+                } else if (action === 'failed') {
+                    SoberTracker.markFailure();
+                    this.showConfirmation('Progress logged. Tomorrow is a new day. 💪');
+                }
+            },
+            
+            showConfirmation(message) {
+                if (Notification.permission === 'granted') {
+                    new Notification('Sober Journey', {
+                        body: message,
+                        icon: 'icon-192.png',
+                        tag: 'confirmation'
+                    });
+                }
+            }
+        };
+
+        // ==========================================================================
+        // UI MANAGER
+        // ==========================================================================
+        
+        const UIManager = {
+            renderAll(data) {
+                this.renderPrimaryStats(data);
+                this.renderChances(data);
+                this.renderButtons(data);
+                this.renderStreakMilestones(data);
+                this.renderJourneyMilestones(data);
+                this.renderTertiaryStats(data);
+            },
+            
+            renderPrimaryStats(data) {
+                document.getElementById('calendarDay').textContent = data.calendarDay;
+                document.getElementById('currentJourney').textContent = 
+                    `${data.currentScore.success}/${data.currentScore.failures}`;
+                document.getElementById('bestJourney').textContent = 
+                    `${data.highestScore.success}/${data.highestScore.failures}`;
+            },
+            
+            renderChances(data) {
+                const grid = document.getElementById('chancesGrid');
+                grid.innerHTML = '';
+                
+                for (let i = 0; i < 10; i++) {
+                    const emoji = document.createElement('div');
+                    emoji.className = 'chance';
+                    emoji.textContent = '💪';
+                    if (i < data.currentScore.failures) {
+                        emoji.classList.add('used');
+                    }
+                    grid.appendChild(emoji);
+                }
+                
+                const remaining = 10 - data.currentScore.failures;
+                document.getElementById('chancesLabel').textContent = 
+                    `💪 ${remaining} ${remaining === 1 ? 'chance' : 'chances'} remaining`;
+            },
+            
+            renderButtons(data) {
+                const successBtn = document.getElementById('successBtn');
+                const failBtn = document.getElementById('failBtn');
+                
+                if (data.todayStatus === 'failed') {
+                    successBtn.disabled = true;
+                    successBtn.classList.remove('logged');
+                    successBtn.textContent = 'Take a Walk & Reset Tomorrow';
+                    
+                    failBtn.disabled = false;
+                    if (data.todayFailCount === 0) {
+                        failBtn.textContent = '✕ I SLIPPED';
+                    } else if (data.todayFailCount === 1) {
+                        failBtn.textContent = '✕ I SLIPPED AGAIN';
+                    } else if (data.todayFailCount === 2) {
+                        failBtn.textContent = '✕ I SLIPPED YET AGAIN';
+                    } else {
+                        failBtn.textContent = '✕ I SLIPPED ALL OVER AGAIN';
+                    }
+                } else if (data.todaySuccessLogged) {
+                    successBtn.disabled = true;
+                    successBtn.classList.add('logged');
+                    successBtn.textContent = 'Strong 💪';
+                    failBtn.disabled = true;
+                    failBtn.textContent = '✕ Blocked';
+                } else {
+                    successBtn.disabled = false;
+                    successBtn.classList.remove('logged');
+                    successBtn.textContent = '✓ I STAYED STRONG';
+                    failBtn.disabled = false;
+                    failBtn.textContent = '✕ I SLIPPED';
+                }
+            },
+            
+            renderStreakMilestones(data) {
+                const streak = data.currentStreak;
+                
+                const milestones = [
+                    { id: 'cs-day1', day: 1 },
+                    { id: 'cs-day3', day: 3 },
+                    { id: 'cs-week1', day: 7 },
+                    { id: 'cs-day10', day: 10 },
+                    { id: 'cs-week2', day: 14 },
+                    { id: 'cs-week3', day: 21 },
+                    { id: 'cs-week4', day: 28 }
+                ];
+                
+                milestones.forEach(milestone => {
+                    const elem = document.getElementById(milestone.id);
+                    if (!elem) return;
+                    
+                    const status = elem.querySelector('.milestone-status');
+                    
+                    if (streak >= milestone.day) {
+                        elem.classList.add('achieved');
+                        status.textContent = '✓';
+                    } else {
+                        elem.classList.remove('achieved');
+                        status.textContent = '—';
+                    }
+                });
+                
+                const bestStreakItem = document.getElementById('bestStreakItem');
+                const bestStreakDisplay = document.getElementById('longestStreakDisplay');
+                
+                if (bestStreakItem && bestStreakDisplay) {
+                    if (data.currentStreak > 0 && data.currentStreak >= data.longestStreak) {
+                        bestStreakItem.classList.add('golden');
+                        bestStreakDisplay.textContent = data.currentStreak;
+                    } else {
+                        bestStreakItem.classList.remove('golden');
+                        bestStreakDisplay.textContent = data.longestStreak;
+                    }
+                }
+            },
+            
+            renderJourneyMilestones(data) {
+                const currentSuccess = data.currentScore.success;
+                const milestones = [50, 75, 100, 125, 150, 200, 250, 300];
+                
+                milestones.forEach(milestone => {
+                    const elem = document.getElementById(`jm-${milestone}`);
+                    if (!elem) return;
+                    
+                    const count = data.journeyMilestones[milestone];
+                    const countElem = elem.querySelector('.milestone-status');
+                    
+                    if (currentSuccess >= milestone) {
+                        elem.classList.add('achieved');
+                        countElem.textContent = count > 0 ? count : '✓';
+                    } else {
+                        elem.classList.remove('achieved');
+                        countElem.textContent = count || '0';
+                    }
+                });
+            },
+            
+            renderTertiaryStats(data) {
+                document.getElementById('attemptValue').textContent = data.attempt;
+                document.getElementById('currentStreakValue').textContent = data.currentStreak;
+                document.getElementById('totalSuccessValue').textContent = data.totalSuccessfulDays;
+                document.getElementById('totalFailuresValue').textContent = data.totalFailures;
+                
+                const average = data.totalFailures > 0 
+                    ? (data.totalSuccessfulDays / data.totalFailures).toFixed(1)
+                    : data.totalSuccessfulDays.toFixed(1);
+                document.getElementById('averageValue').textContent = average;
+            },
+            
+            showModal(message) {
+                document.getElementById('modalMessage').textContent = message;
+                document.getElementById('confirmModal').classList.add('active');
+            },
+            
+            hideModal() {
+                document.getElementById('confirmModal').classList.remove('active');
+            }
+        };
+
+        // ==========================================================================
+        // MIDNIGHT TIMER
+        // ==========================================================================
+        
+        const MidnightTimer = {
+            intervalId: null,
+            
+            start() {
+                this.intervalId = setInterval(() => {
+                    this.checkMidnight();
+                }, 60000);
+                
+                this.checkMidnight();
+            },
+            
+            stop() {
+                if (this.intervalId) {
+                    clearInterval(this.intervalId);
+                    this.intervalId = null;
+                }
+            },
+            
+            checkMidnight() {
+                const now = new Date();
+                const data = DataManager.load();
+                const lastCheck = new Date(data.lastDayCheck);
+                
+                if (this.hasCrossedMidnight(lastCheck, now)) {
+                    console.log('Midnight crossed - advancing day');
+                    SoberTracker.autoAdvanceDay();
+                }
+            },
+            
+            hasCrossedMidnight(date1, date2) {
+                const day1 = new Date(date1.getFullYear(), date1.getMonth(), date1.getDate());
+                const day2 = new Date(date2.getFullYear(), date2.getMonth(), date2.getDate());
+                return day2.getTime() > day1.getTime();
+            }
+        };
+
+        // ==========================================================================
+        // SOBER TRACKER (MAIN CONTROLLER)
+        // ==========================================================================
+        
+        const SoberTracker = {
+            data: null,
+            pendingAction: null,
+            currentTab: 0,
+            currentAttemptStreaks: [],
+            
+            init() {
+                this.data = DataManager.load();
+                this.checkForMissedDays();
+                UIManager.renderAll(this.data);
+                MidnightTimer.start();
+                SettingsManager.init();
+                NotificationManager.init();
+                
+                // Register service worker
+                if ('serviceWorker' in navigator) {
+                    this.registerServiceWorker();
+                }
+            },
+            
+            async registerServiceWorker() {
+                try {
+                    const registration = await navigator.serviceWorker.register('sw.js');
+                    console.log('Service Worker registered:', registration);
+                } catch (error) {
+                    console.log('SW registration failed:', error);
+                }
+            },
+            
+            checkForMissedDays() {
+                const now = new Date();
+                const lastCheck = new Date(this.data.lastDayCheck);
+                const daysDiff = Math.floor((now - lastCheck) / (1000 * 60 * 60 * 24));
+                
+                if (daysDiff > 0) {
+                    for (let i = 0; i < daysDiff; i++) {
+                        this.autoAdvanceDay();
+                    }
+                }
+            },
+            
+            autoAdvanceDay() {
+                if (this.data.todayStatus === 'none') {
+                    this.data.currentScore.success++;
+                    this.data.totalSuccessfulDays++;
+                    this.data.currentStreak++;
+                    
+                    if (this.data.currentStreak > this.data.longestStreak) {
+                        this.data.longestStreak = this.data.currentStreak;
+                    }
+                    
+                    this.updateBestScoresByWickets();
+                    this.updateJourneyMilestones();
+                    this.updateHighestScore();
+                }
+                
+                if (this.data.currentScore.failures >= 10) {
+                    this.startNewJourney();
+                } else {
+                    this.data.calendarDay++;
+                }
+                
+                this.data.todayStatus = 'none';
+                this.data.todaySuccessLogged = false;
+                this.data.todayFailCount = 0;
+                this.data.lastDayCheck = new Date().toISOString();
+                
+                DataManager.save(this.data);
+                UIManager.renderAll(this.data);
+            },
+            
+            testNextDay() {
+                this.autoAdvanceDay();
+            },
+            
+            handleSuccess() {
+                if (this.data.todayStatus === 'failed') {
+                    alert('❌ Cannot mark success! You already slipped today.');
+                    return;
+                }
+                
+                if (this.data.todaySuccessLogged) {
+                    return;
+                }
+                
+                this.showConfirmModal('success');
+            },
+            
+            showConfirmModal(action) {
+                this.pendingAction = action;
+                const message = action === 'success' 
+                    ? 'Mark today as sober?' 
+                    : 'Mark a slip?';
+                UIManager.showModal(message);
+            },
+            
+            closeModal() {
+                UIManager.hideModal();
+                this.pendingAction = null;
+            },
+            
+            confirmAction() {
+                if (this.pendingAction === 'success') {
+                    this.markSuccess();
+                } else if (this.pendingAction === 'fail') {
+                    this.markFailure();
+                }
+                this.closeModal();
+            },
+            
+            markSuccess() {
+                this.data.currentScore.success++;
+                this.data.totalSuccessfulDays++;
+                this.data.currentStreak++;
+                this.data.todayStatus = 'success';
+                this.data.todaySuccessLogged = true;
+                
+                if (this.data.currentStreak > this.data.longestStreak) {
+                    this.data.longestStreak = this.data.currentStreak;
+                }
+                
+                this.updateBestScoresByWickets();
+                this.updateJourneyMilestones();
+                this.updateHighestScore();
+                
+                DataManager.save(this.data);
+                UIManager.renderAll(this.data);
+            },
+            
+            markFailure() {
+                if (this.data.todayStatus === 'success') {
+                    alert('❌ Cannot mark failure! You already stayed strong today.');
+                    return;
+                }
+                
+                if (this.data.currentStreak > 0) {
+                    this.currentAttemptStreaks.push(this.data.currentStreak);
+                }
+                
+                this.data.currentScore.failures++;
+                this.data.totalFailures++;
+                this.data.currentStreak = 0;
+                this.data.todayStatus = 'failed';
+                this.data.todayFailCount++;
+                
+                this.updateBestScoresByWickets();
+                const wasNewHighest = this.updateHighestScore();
+                
+                if (this.data.currentScore.failures >= 10) {
+                    this.completeJourney(wasNewHighest);
+                } else {
+                    DataManager.save(this.data);
+                    UIManager.renderAll(this.data);
+                }
+            },
+            
+            completeJourney(wasNewHighest) {
+                this.data.attemptHistory.push({
+                    attempt: this.data.attempt,
+                    finalScore: {
+                        success: this.data.currentScore.success,
+                        failures: 10
+                    },
+                    date: new Date().toISOString()
+                });
+                
+                this.data.streakHistory.push({
+                    attempt: this.data.attempt,
+                    streaks: [...this.currentAttemptStreaks],
+                    date: new Date().toISOString()
+                });
+                
+                this.updateLowestScore();
+                
+                if (this.data.attemptHistory.length > 7) {
+                    this.data.attemptHistory = this.data.attemptHistory.slice(-7);
+                }
+                
+                if (wasNewHighest) {
+                    setTimeout(() => {
+                        alert(`🏆 Congratulations!\n\nThis is the Best Journey Ever!\n\nNew Record: ${this.data.highestScore.success}/10`);
+                    }, 100);
+                }
+                
+                setTimeout(() => {
+                    alert(`Journey ${this.data.attempt} complete!\n\nFinal: ${this.data.currentScore.success}/10\n\nNew journey starts tomorrow.`);
+                    DataManager.save(this.data);
+                    UIManager.renderAll(this.data);
+                }, wasNewHighest ? 600 : 100);
+            },
+            
+            startNewJourney() {
+                this.data.attempt++;
+                this.data.currentScore = { success: 0, failures: 0 };
+                this.data.currentStreak = 0;
+                this.data.calendarDay = 1;
+                this.currentAttemptStreaks = [];
+            },
+            
+            updateBestScoresByWickets() {
+                const wickets = this.data.currentScore.failures;
+                const success = this.data.currentScore.success;
+                
+                if (!this.data.bestScoresByWickets[wickets] || 
+                    success > this.data.bestScoresByWickets[wickets].success) {
+                    this.data.bestScoresByWickets[wickets] = {
+                        success: success,
+                        failures: wickets,
+                        attempt: this.data.attempt
+                    };
+                }
+            },
+            
+            updateJourneyMilestones() {
+                const success = this.data.currentScore.success;
+                const milestones = [50, 75, 100, 125, 150, 200, 250, 300];
+                
+                milestones.forEach(milestone => {
+                    if (success === milestone) {
+                        this.data.journeyMilestones[milestone]++;
+                    }
+                });
+            },
+            
+            updateHighestScore() {
+                const current = this.data.currentScore;
+                const best = this.data.highestScore;
+                let isNewHighest = false;
+                
+                if (current.success === best.success && 
+                    best.failures === 9 && 
+                    current.failures === 10) {
+                    this.data.highestScore = {
+                        success: current.success,
+                        failures: 10
+                    };
+                    return true;
+                }
+                
+                if (current.success > best.success) {
+                    this.data.highestScore = {
+                        success: current.success,
+                        failures: Math.min(current.failures, 10)
+                    };
+                    isNewHighest = true;
+                }
+                else if (current.success === best.success && current.failures < best.failures) {
+                    this.data.highestScore = {
+                        success: current.success,
+                        failures: Math.min(current.failures, 10)
+                    };
+                    isNewHighest = true;
+                }
+                
+                return isNewHighest;
+            },
+            
+            updateLowestScore() {
+                const current = {
+                    success: this.data.currentScore.success,
+                    failures: 10
+                };
+                
+                if (this.data.attempt === 1) {
+                    this.data.lowestScore = current;
+                } else if (current.success < this.data.lowestScore.success) {
+                    this.data.lowestScore = current;
+                }
+            },
+            
+            switchTab(index) {
+                this.currentTab = index;
+                
+                const tabs = document.querySelectorAll('.tab');
+                tabs.forEach((tab, i) => {
+                    if (i === index) {
+                        tab.classList.add('active');
+                    } else {
+                        tab.classList.remove('active');
+                    }
+                });
+                
+                const contents = document.querySelectorAll('.tab-content');
+                contents.forEach((content, i) => {
+                    if (i === index) {
+                        content.classList.add('active');
+                    } else {
+                        content.classList.remove('active');
+                    }
+                });
+            }
+        };
+
+        // Initialize
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => SoberTracker.init());
+        } else {
+            SoberTracker.init();
+        }
+        
+        window.addEventListener('beforeunload', () => {
+            MidnightTimer.stop();
+            NotificationManager.cancel();
+        });
+    </script>
+</body>
+</html>
